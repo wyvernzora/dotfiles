@@ -5,7 +5,7 @@
         count   = !git shortlog -sn
 
         # one-line log
-        l = log --pretty=format:"%C(yellow)%h\\ %ad%Cred%d\\ %Creset%s%Cblue\\ [%cn]" --decorate --date=short
+        l = log -20 --pretty=format:"%C(yellow)%h\\ %ad\\ %C(magenta)%G?%Cred%d\\ %Creset%s%Cblue\\ [%cn]" --decorate --date=short
 
         a = add
         ap = add -p
