@@ -1,0 +1,34 @@
+#!/bin/sh
+# Check the effective per-user links after sync. Local copies can shadow them.
+set -eu
+repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
+cd "$HOME"
+handbook=.agents/AGENTS.md
+for file in .claude/CLAUDE.md .codex/AGENTS.md; do
+    if ! test -L "$file" || ! test "$file" -ef "$handbook"; then
+        echo "$file must link to $handbook" >&2
+        exit 1
+    fi
+done
+source_dir=.config/skillshare/skills
+go_dir="$source_dir/cc-skills-golang"
+test -f "$go_dir/golang-how-to/SKILL.md"
+test -f "$go_dir/golang-observability/SKILL.md"
+test -f "$go_dir/golang-samber-slog/SKILL.md"
+test "$(find "$go_dir" -name SKILL.md | wc -l)" -eq 46
+for skill in "$repo"/agents/skills/* "$source_dir/create-readme" "$go_dir"/*; do
+    test -f "$skill/SKILL.md"
+    for provider in .claude .codex; do
+        target="$provider/skills/${skill##*/}"
+        if ! test "$target" -ef "$skill"; then
+            echo "$target must link to $skill" >&2
+            exit 1
+        fi
+    done
+done
+for file in "$repo"/agents/instructions/*.md; do
+    if ! test "$file" -ef ".agents/${file##*/}"; then
+        echo "Expected ~/.agents/${file##*/} to link to $file" >&2
+        exit 1
+    fi
+done

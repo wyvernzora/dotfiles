@@ -1,0 +1,12 @@
+[".config/skillshare/skills/create-readme/SKILL.md"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/github/awesome-copilot/a76e5d427864407dd014a49602153da65083da3e/skills/create-readme/SKILL.md"
+    checksum.sha256 = "a93f9161bef324e3a1550fc79d4f01b660a3fb7eadc4455677d9ace4da2965ac"
+
+[".config/skillshare/skills/cc-skills-golang"]
+    type = "archive"
+    url = "https://codeload.github.com/samber/cc-skills-golang/tar.gz/545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf"
+    checksum.sha256 = "c30e89d3213402f141338b6e6775aa4273274d607c8c71562ba01384b7a145cd"
+    stripComponents = 2
+    include = ["*/skills/**"]
+    exact = true

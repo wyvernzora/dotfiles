@@ -1,0 +1,12 @@
+# The existing Linux shell and Git settings belong to the host.
+{{ if ne .chezmoi.os "darwin" }}
+.zshenv
+.zprofile
+.zshrc
+.config/zsh
+.config/zsh/**
+.gitconfig
+.gitconfig.macos
+.config/git
+.config/git/**
+{{ end }}

@@ -1,0 +1,109 @@
+#!/bin/sh
+# Install into a fresh home. Existing configurations need the migration in README.md.
+set -eu
+repo=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
+die() { printf '%s\n' "$*" >&2; exit 1; }
+case "$#:${1-}" in
+    0:|1:--tools-only) ;;
+    *) die "Usage: ./bootstrap [--tools-only]" ;;
+esac
+
+case "$(uname -s)" in
+    Darwin) os=darwin ;;
+    Linux) os=linux ;;
+    *) die "Supported operating systems: macOS and Linux" ;;
+esac
+case "$(uname -m)" in
+    arm64|aarch64) arch=arm64 ;;
+    x86_64|amd64) arch=amd64 ;;
+    *) die "Supported architectures: arm64 and amd64" ;;
+esac
+case "${os}_$arch" in
+    darwin_arm64)
+        chezmoi_sha=11f3ba2fadba9165a75e864e6410d503df5416a1a499fd18223e7c6d19613b0e
+        skillshare_sha=1e9f270a9e7598cf3e26f3a0666f5f813ea5b2a7a07ff713236b670383174823 ;;
+    darwin_amd64)
+        chezmoi_sha=20a1ae3a11dc49f02c286eec2485fc3ceb0a14811bf1c27ec776dd5477c712fd
+        skillshare_sha=e7b2cbb1e51e8d823e80533c0fe0a9ebd486550a829b93a7cf0ca3d5674a3f56 ;;
+    linux_arm64)
+        chezmoi_sha=12364d570ae31725b9591baa7c8381ca099e98c2f40a28d519f394795cd9843a
+        skillshare_sha=688db2e9bc3b8faac40ef77e920f7df47fc41e938a8469e92f88f756af790383 ;;
+    linux_amd64)
+        chezmoi_sha=f7bd1fc238c8d5d21f7f1e9de4b9c81408f45f4b7856e001fa5185b19cf5ef26
+        skillshare_sha=d0909c7051d4cbc79c4862a718d0ae6afcd77f15554723b11b3e4c6bb028657f ;;
+esac
+
+bin="$HOME/.local/bin"
+export PATH="$bin:$PATH"
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-bootstrap.XXXXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+
+install_tool() (
+    owner=$1 tool=$2 version=$3 sha=$4
+    if command -v "$tool" >/dev/null; then
+        case "$("$tool" --version)" in
+            *"v$version,"*|*"v$version") exit 0 ;;
+            *) die "Existing $tool differs from v$version. Review your PATH before installing." ;;
+        esac
+    fi
+    if [ -e "$bin/$tool" ] || [ -L "$bin/$tool" ]; then
+        die "Refusing to replace $bin/$tool"
+    fi
+    cd "$tmp"
+    archive="${tool}_${version}_${os}_${arch}.tar.gz"
+    printf 'Installing %s v%s\n' "$tool" "$version"
+    curl -fsSL --retry 3 --proto '=https' \
+        "https://github.com/$owner/$tool/releases/download/v$version/$archive" -o "$archive"
+    if command -v sha256sum >/dev/null; then
+        echo "$sha  $archive" | sha256sum -c -
+    else
+        echo "$sha  $archive" | shasum -a 256 -c -
+    fi
+    tar -xzf "$archive" "$tool"
+    mkdir -p "$bin"
+    install -m 755 "$tool" "$bin/$tool"
+)
+
+install_tool twpayne chezmoi 2.75.1 "$chezmoi_sha"
+install_tool runkids skillshare 0.38.10 "$skillshare_sha"
+[ "${1-}" != --tools-only ] || exit 0
+
+[ "${XDG_CONFIG_HOME:-$HOME/.config}" = "$HOME/.config" ] || die "Use the default ~/.config for this layout."
+render() { chezmoi --source "$repo" --destination "$HOME" "$@"; }
+# Never adopt an existing chezmoi setup or overwrite a standalone checkout.
+for item in "$HOME"/.config/chezmoi/chezmoi.* "$HOME/.agents/.git"; do
+    if [ -e "$item" ] || [ -L "$item" ]; then
+        die "Existing $item. Follow the migration checklist in README.md."
+    fi
+done
+render managed --include=files,symlinks --path-style=absolute > "$tmp/managed"
+if ! render verify >/dev/null 2>&1; then
+    while IFS= read -r file; do
+        if [ -e "$file" ] || [ -L "$file" ]; then
+            die "Existing $file. Follow the migration checklist in README.md."
+        fi
+    done < "$tmp/managed"
+    for file in "$HOME/.claude/AGENTS.md" "$HOME/.config/skillshare/skills" \
+        "$HOME"/.agents/*.md \
+        "$HOME"/.agents/skills/* "$HOME"/.claude/skills/* "$HOME"/.codex/skills/*; do
+        if [ -e "$file" ] || [ -L "$file" ]; then
+            die "Existing $file. Follow the migration checklist in README.md."
+        fi
+    done
+    if [ "$os" = darwin ]; then
+        set --
+        for tool in gh mise starship zoxide direnv fzf; do
+            command -v "$tool" >/dev/null || set -- "$@" "$tool"
+        done
+        if [ "$#" -gt 0 ]; then
+            command -v brew >/dev/null || die "Install Homebrew or supply the missing tools: $*"
+            brew install "$@"
+        fi
+    fi
+    render apply --error-on-conflict
+fi
+skillshare sync --global --all
+render verify
+"$repo/scripts/check-links"
+echo 'Dotfiles verified. Review Ponytail separately with skillshare sync plugins --global --dry-run.'

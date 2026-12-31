@@ -1,0 +1,17 @@
+# Native credentials, machine overrides and runtime state
+*.local
+*.local.*
+.env
+.env.*
+*.pem
+*.key
+**/auth.json
+**/.credentials.json
+**/.skillshare-manifest.json
+**/.DS_Store
+*.swp
+*.swo
+__pycache__/
+.zcompdump*
+.zsh_history
+.zsh_sessions/

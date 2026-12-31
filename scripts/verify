@@ -1,0 +1,92 @@
+#!/bin/sh
+# Render both profiles and exercise Skillshare without touching the live home.
+set -eu
+repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles.XXXXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+
+check_profile() (
+    os=$1
+    host=$2
+    export HOME="$tmp/$host"
+    mkdir -p "$HOME/.claude" "$HOME/.codex"
+    cd "$HOME"
+    run() {
+        env -i HOME="$HOME" PATH="$PATH" LANG=C \
+            XDG_CONFIG_HOME="$HOME/.config" XDG_CACHE_HOME="$HOME/.cache" \
+            XDG_DATA_HOME="$HOME/.local/share" XDG_STATE_HOME="$HOME/.local/state" \
+            CLAUDE_CONFIG_DIR="$HOME/.claude" CODEX_HOME="$HOME/.codex" "$@"
+    }
+    render() {
+        run chezmoi --source "$repo" --override-data \
+            "{\"chezmoi\":{\"os\":\"$os\",\"hostname\":\"$host\"}}" "$@"
+    }
+
+    printf 'Checking %s on %s\n' "$host" "$os"
+    echo 'local preferences' > .zshrc.local
+    if [ "$os" = linux ]; then
+        printf '[commit]\n  gpgsign = true\n' > .gitconfig
+        echo '# host shell' > .zshrc
+        echo '# local instructions' > .claude/AGENTS.md
+    fi
+    if [ "$os" = darwin ] && [ "$(uname -s)" = Darwin ]; then
+        echo '# existing shell' > .zshrc
+        if run "$repo/bootstrap" > guard.log 2>&1; then
+            echo 'Bootstrap accepted an existing shell configuration' >&2
+            exit 1
+        fi
+        grep -Fq '/.zshrc.' guard.log
+        grep -Fxq '# existing shell' .zshrc
+        test ! -e .gitconfig
+        mv .zshrc original.zshrc
+    fi
+    render apply
+    run skillshare sync --global --all
+    run skillshare sync --global --all --quiet >/dev/null
+    render verify
+    grep -qx 'local preferences' .zshrc.local
+    run "$repo/scripts/check-links"
+    # Native Ponytail installs retain their own marketplace IDs and hook trust.
+    config=.config/skillshare/config.yaml
+    grep -q '^        claude:$' "$config"
+    grep -q '^        codex:$' "$config"
+    mkdir -p .claude/plugins/cache/ponytail/ponytail
+    render apply
+    if grep -q '^        claude:$' "$config"; then exit 1; fi
+    grep -q '^        codex:$' "$config"
+    mkdir -p .codex/plugins/cache/ponytail/ponytail
+    render apply
+    if grep -q '^plugins:' "$config"; then exit 1; fi
+    run skillshare sync plugins --global --dry-run
+    render verify
+    handbook=.agents/AGENTS.md
+    grep -Fq 'Conventional Commits 1.0.0' "$handbook"
+    grep -Fq 'One topic per commit' "$handbook"
+    grep -Fq 'Keep committed context self-contained' "$handbook"
+    grep -Fq 'ISO 24495-1:2023' "$handbook"
+    if grep -iq graphify "$handbook"; then
+        echo "Unexpected Graphify instructions in $handbook" >&2
+        exit 1
+    fi
+    if [ "$host" = dev-general ]; then
+        grep -Fxq '# local instructions' .claude/AGENTS.md
+        grep -Fq 'dev-check' "$handbook"
+    else
+        test ! -e .claude/AGENTS.md
+        grep -Fq 'presence-detection' "$handbook"
+    fi
+    if [ "$os" = darwin ]; then
+        for file in .zshenv .zprofile .zshrc .config/zsh/aliases.zsh; do run zsh -fn "$file"; done
+        test "$(run git config --global --includes --get gpg.format)" = ssh
+    else
+        grep -qx '# host shell' .zshrc
+        test ! -e .gitconfig.macos
+        test ! -e .zshenv
+    fi
+    test "$(run git config --global --includes --get commit.gpgsign)" = true
+    test -z "$(find . -type l ! -exec test -e {} \; -print)"
+)
+check_profile darwin mac
+check_profile linux dev-general
+echo 'Both profiles passed.'

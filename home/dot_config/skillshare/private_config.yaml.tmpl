@@ -1,0 +1,45 @@
+sources:
+  skills: ~/.config/skillshare/skills
+
+mode: merge
+follow_source_links: true
+target_naming: standard
+targets:
+  claude:
+    skills:
+      path: ~/.claude/skills
+      listing_budget: 0.06
+  codex:
+    skills:
+      path: ~/.codex/skills
+      listing_budget: 10000
+
+extras:
+  - name: instructions
+    source: {{ joinPath (dir .chezmoi.sourceDir) "agents" "instructions" | quote }}
+    targets:
+      - path: ~/.agents
+        mode: merge
+
+{{- /* Leave native ponytail@ponytail installs and their hook trust in place. */}}
+{{- $claude := not (stat (joinPath .chezmoi.destDir ".claude/plugins/cache/ponytail/ponytail")) }}
+{{- $codex := not (stat (joinPath .chezmoi.destDir ".codex/plugins/cache/ponytail/ponytail")) }}
+{{- if or $claude $codex }}
+
+plugins:
+  version: 2
+  packages:
+    ponytail:
+      source: https://github.com/DietrichGebert/ponytail.git
+      source_ref: c01848810e995f356b91dfcf5d1d24fa8c5dda67
+      plugin: ponytail
+      bindings:
+{{- if $claude }}
+        claude:
+          sync: true
+{{- end }}
+{{- if $codex }}
+        codex:
+          sync: true
+{{- end }}
+{{- end }}

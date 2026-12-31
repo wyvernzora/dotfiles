@@ -1,0 +1,6 @@
+interface:
+  display_name: "Renovate PR Triage"
+  short_description: "Repair and drain Renovate PR queues"
+  default_prompt: "Use $renovate-pr-triage to repair failing Renovate branches and merge as much of the eligible queue as possible."
+policy:
+  allow_implicit_invocation: false

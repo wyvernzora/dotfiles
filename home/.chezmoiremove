@@ -1,0 +1,7 @@
+{{/* Retire only the unmodified Claude rules from the initial dotfiles revision. */}}
+{{ $legacy := joinPath .chezmoi.destDir ".claude" "AGENTS.md" }}
+{{ with lstat $legacy }}
+{{ if and (eq .type "file") (eq (include $legacy | sha256sum) "727be450f4f652f3fe7ead8eb6f8b1d19cfe117eeda40d764810e45221b6785d") }}
+.claude/AGENTS.md
+{{ end }}
+{{ end }}
