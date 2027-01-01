@@ -5,13 +5,18 @@ The Principal commissions Principal reviewers. Subagents never dispatch other ag
 
 ## Start and continue work
 
+Use T3 Default mode even for planning, research and read-only review. Put limits in the
+charter or brief. T3 Plan mode can leave a Senior waiting for the owner to approve a plan.
+Send designs to the Principal for review. Keep runtime permissions and implementation
+grants unchanged.
+
 - **Principal title.** When taking the Principal role, find your thread by `currentThreadId`
   in `t3_thread_list`. If the row is missing, read that ID with `t3_thread_read`. Unless the
   title already starts with 👑, call `t3_thread_update` with `action: "rename"` and prefix
   the existing title with `👑 `. Omit `threadId` so only your own thread changes.
-- **Milestones.** For each authorized milestone the Principal calls `t3_thread_launch` once
-  with the charter, selected model and a dedicated `workspaceStrategy` worktree. Set
-  `generateTitle: false` and use `⚔️ <milestone ID> — <milestone title>`, for example
+- **Milestones.** The Principal calls `t3_thread_launch` with `interactionMode: "default"`
+  once per authorized milestone. Supply the charter, model and a dedicated `workspaceStrategy`
+  worktree. Set `generateTitle: false` and use `⚔️ <milestone ID> — <milestone title>`, for example
   `⚔️ M02 — Workspace persistence`. Keep the title on resume. Record the returned link
   and run. Reuse the request ID on a retry.
   A planning checkout can predate the granted base. Reconcile that checkout before implementation
@@ -20,9 +25,10 @@ The Principal commissions Principal reviewers. Subagents never dispatch other ag
   steer urgent holds or corrections, and avoid restarting a live turn. Supply the Principal's
   return address. Use compatible modes for two-way messages. If a sender cannot reach a more
   privileged thread, return the decision request as the run result. Never raise permissions.
-- **Assignments.** Check `orchestrator_capabilities` before the first T3 delegation. Use
-  `delegate_task` with `mode: "async"` for background work, including implementation and
-  live reviews. Record task and child thread IDs. Keep the manager free to relay updates
+- **Assignments.** Check `orchestrator_capabilities` before the first T3 delegation.
+  Always pass `interactionMode: "default"` to `delegate_task`. Use `mode: "async"` for
+  background work, including implementation and live reviews. Record task and child
+  thread IDs. Keep the manager free to relay updates
   and dispatch dependents. Use blocking native calls only for short independent work when
   no coordination is pending. Never create top-level threads for Juniors or reviewers.
   Give reviewers the exact reachable range and isolated test resources. Use

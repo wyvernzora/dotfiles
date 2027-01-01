@@ -6,6 +6,15 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles.XXXXXXXX")
 trap 'rm -rf -- "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 
+# Omitting the mode lets a preparation assignment inherit T3's owner approval gate.
+management="$repo/agents/skills/milestone-delivery/management.md"
+for tool in t3_thread_launch delegate_task; do
+    grep -F "$tool" "$management" | grep -Fq '`interactionMode: "default"`' || {
+        echo "$tool must explicitly use T3 Default interaction mode" >&2
+        exit 1
+    }
+done
+
 check_profile() (
     os=$1
     host=$2
