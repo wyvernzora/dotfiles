@@ -1,4 +1,6 @@
 # Native credentials, machine overrides and runtime state
+/home/dot_agents/*local.md
+/agents/instructions/local.md
 *.local
 *.local.*
 .env

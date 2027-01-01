@@ -46,6 +46,8 @@ Keep the checkout at a stable path. Skillshare links files into each harness fro
 
 chezmoi renders one handbook at `~/.agents/AGENTS.md`. Both `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` link to it. For a new harness, link its global instruction file to the same handbook. Edit the template in this repository. Writing through either link changes the rendered file for both harnesses.
 
+For private instructions, create `~/.agents/local.md` on each machine with mode `0600`. The shared handbook tells agents to read it before every task if present. Keep it outside the checkout. Neither chezmoi nor Skillshare distributes it.
+
 ## Skill sources
 
 chezmoi assembles the Skillshare source in `~/.config/skillshare/skills/`. Skillshare links every skill to both harnesses under its original name.

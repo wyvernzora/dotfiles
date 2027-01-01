@@ -1,3 +1,6 @@
+# Private instructions stay on the host.
+.agents/local.md
+
 # The existing Linux shell and Git settings belong to the host.
 {{ if ne .chezmoi.os "darwin" }}
 .zshenv

@@ -42,6 +42,13 @@ check_profile() (
         mv .zshrc original.zshrc
     fi
     render apply
+    handbook=.agents/AGENTS.md
+    grep -Fq 'If `~/.agents/local.md` exists, read it before every task.' "$handbook" || {
+        echo "Missing private instruction rule on $host" >&2
+        exit 1
+    }
+    test ! -e .agents/local.md
+    (umask 077 && echo 'private test rule' > .agents/local.md)
     run skillshare sync --global --all
     run skillshare sync --global --all --quiet >/dev/null
     render verify
@@ -60,7 +67,12 @@ check_profile() (
     if grep -q '^plugins:' "$config"; then exit 1; fi
     run skillshare sync plugins --global --dry-run
     render verify
-    handbook=.agents/AGENTS.md
+    test ! -L .agents/local.md
+    grep -Fxq 'private test rule' .agents/local.md
+    if grep -Fq 'private test rule' "$handbook"; then
+        echo "Private instructions copied into $handbook" >&2
+        exit 1
+    fi
     grep -Fq 'Conventional Commits 1.0.0' "$handbook"
     grep -Fq 'One topic per commit' "$handbook"
     grep -Fq 'Keep committed context self-contained' "$handbook"
