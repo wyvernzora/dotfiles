@@ -5,9 +5,15 @@ The Principal commissions Principal reviewers. Subagents never dispatch other ag
 
 ## Start and continue work
 
-- **Milestones.** The owner starts the Principal. For each authorized milestone use
-  `t3_thread_launch` once, with its charter, selected model, a distinct title and a dedicated
-  `workspaceStrategy` worktree. Record the returned link and run. Reuse the request ID on a retry.
+- **Principal title.** When taking the Principal role, find your thread by `currentThreadId`
+  in `t3_thread_list`. If the row is missing, read that ID with `t3_thread_read`. Unless the
+  title already starts with 👑, call `t3_thread_update` with `action: "rename"` and prefix
+  the existing title with `👑 `. Omit `threadId` so only your own thread changes.
+- **Milestones.** For each authorized milestone the Principal calls `t3_thread_launch` once
+  with the charter, selected model and a dedicated `workspaceStrategy` worktree. Set
+  `generateTitle: false` and use `⚔️ <milestone ID> — <milestone title>`, for example
+  `⚔️ M02 — Workspace persistence`. Keep the title on resume. Record the returned link
+  and run. Reuse the request ID on a retry.
   A planning checkout can predate the accepted base. Reconcile that checkout before implementation
   without discarding changes. Use the local base for unpublished dependencies. Verify the commit.
 - **Coordination.** Continue the same Senior via `t3_thread_send`. Queue the next assignment,
