@@ -28,9 +28,10 @@ These rules override everything else in this file when in conflict:
 ### Git commits
 
 - **One topic per commit.** If a reviewer could accept one part and reject another, split them. Keep a fix with its regression test, a dependency update with its lockfile, and generated files with their source.
-- Use [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) for every commit message you create, amend, squash, or recommend.
+- Use [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) for every commit message you create, amend, squash, or recommend, except for the temporary corrections below.
 - Format the subject as `<type>[optional scope][!]: <description>`. Use `feat` for features and `fix` for bug fixes. Mark breaking changes with `!`, a `BREAKING CHANGE:` footer, or both.
 - Keep the subject under 72 characters. Name the change precisely and explain the reason in the body.
+- **Temporary corrections in `dev-process` only.** Builders may use `git commit --fixup=<commit>` with its generated `fixup!` subject instead of the usual message format and length. The orchestrator must fold each correction into its target commit before landing. Verify that the folded tree matches the corrected tree and that every remaining commit follows the rules above.
 
 ---
 
@@ -115,7 +116,8 @@ For every task:
 ## 6. Session hygiene
 
 - Context is the constraint. Long sessions with accumulated failed attempts perform worse than fresh sessions with a better prompt.
-- After two failed corrections on the same issue, stop. Summarize what you learned and ask the user to reset the session with a sharper prompt.
+- After two failed corrections on the same issue, stop. Summarize what you learned and ask the user to reset the session with a sharper prompt. For `dev-process`, follow the escalation rule below instead.
+- **Escalation in `dev-process` only.** After two failed corrections, pause that change and ask the owner to review the premise, options and recommendation. Other work may continue. If the owner is away, the orchestrator may try the checked recommendation once within existing authority and report it as unconfirmed. If that attempt fails, hold the change until the owner responds. Substantial redesigns and actions requiring approval must wait for the owner.
 - Use subagents when available for exploration tasks that would otherwise pollute the main context with dozens of file reads.
 - **Batch long-running work to run unattended.** Multi-agent review rounds, long workflows, anything on the order of tens of minutes that needs nothing from the user until it lands: say up front how long it will take, then chain it and report the consolidated result. Do not run round-by-round interactively with the user waiting. Prefer autonomous mode with the policy stated in the instructions — an instruction enforces a constraint without a human in the loop. Reserve interactive mode for decisions that genuinely change product direction.
 
