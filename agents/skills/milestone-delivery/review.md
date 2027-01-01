@@ -1,5 +1,19 @@
 # Review and acceptance
 
+## Reviewer brief
+
+Review the assigned immutable range. Use full commit IDs for Git inspection. Run checks
+only on [isolated source](management.md#keep-checks-on-one-revision). Verify the base, tip
+and inputs before testing and confirm the same source afterward. Discard results on drift.
+Leave the candidate untouched. Cover every assigned question. A settled choice can
+still contradict the charter. Zero findings is valid.
+
+Report your range, declined checks verbatim and evidence per question (verified, defect or
+unverified). For defects include location, reproduction, trigger, observable effect and
+whether a later fix needs a migration, incompatibility or data loss. The manager rates findings.
+Acknowledge changed inputs and flag stale evidence. Never silently switch the candidate.
+For lean assignments also read [Ponytail](#ponytail). For integration read [milestone review](#milestone-review).
+
 ## Who reviews
 
 The project sets a list of distinct correctness lineages. Start with **Claude and GPT**.
@@ -24,15 +38,11 @@ the acceptance decision.
    A proxy cannot close a criterion that requires direct evidence.
 2. Dispatch the correctness panel and a separate Ponytail reviewer in parallel. All read the same
    immutable candidate. Withhold peer findings until all report. Give each correctness reviewer
-   a different emphasis and full responsibility for the whole assignment.
-3. Give reviewers the outcome, accepted decisions, open choices, severe failure cases, paths,
-   commands, exact range and numbered questions. Reviewers do not edit the candidate.
-   A settled choice can still contradict the charter. Zero findings is valid.
-4. Each reviewer reports declined checks verbatim, then evidence by question (verified,
-   defect or unverified). For defects include location, reproduction, complete trigger,
-   observable effect and whether a later fix needs a migration, incompatibility or data loss.
-   The manager alone assigns the project's ratings.
-5. The manager applies [severity](severity.md), verifies disagreements and records reasons.
+   a different emphasis and full responsibility for the whole assignment. Follow the
+   [update procedure](management.md#deliver-updates) throughout review and corrections.
+3. Send the [reviewer brief](#reviewer-brief) with the outcome, decisions, open choices, severe
+   failure cases, paths, commands, exact range, pinned inputs and numbered questions.
+4. The manager applies [severity](severity.md), verifies disagreements and records reasons.
    Confirm deferrals with their reporters. Require correction of every Critical or Blocking
    defect. Batch corrections for the original author. Include the trigger, required result,
    regression proof, permitted paths and deliberate exclusions. Cheap cuts can ride along.
@@ -49,11 +59,12 @@ Never count the lean assignment as a lineage's independent correctness review.
 
 ## Corrections
 
-Use the original worker context where available. Use ordinary project-compliant commits.
+Use the original worker context when its base is still valid. Use project-compliant commits.
 Before a second correction, challenge the premise, consider deletion and identify the test
-that would disprove the proposed fix. After two failed corrections on one issue, stop that
-change. Send the evidence and recommendation up one level. Respect the handbook's reset and
-owner rules. Do not reset the retry count by changing agents. Continue independent work.
+that would disprove the proposed fix. After two failed corrections on one issue, stop the
+affected session. Send the evidence and recommendation up to the Principal, who asks the
+owner for a reset with a sharper brief. Never bypass the limit by reassigning the issue.
+Independent work may continue in other sessions.
 
 Recheck the exact correction diff and affected behavior across all configured correctness
 lineages. Give fresh reviewers the original requirements and relevant findings. Ask the lean
@@ -72,5 +83,6 @@ findings. Rotate its lineage between high-risk changes.
 The Principal coordinates one full project check on the exact final tree. It can overlap final
 review. Verify the artifact and results, including ledger updates. A changed tree needs fresh
 validation. Diagnose failures in isolation and against the base. A failed gate never counts.
-The Principal records acceptance only after required reviews, corrections and checks pass.
+The Principal records acceptance only after [input reconciliation](management.md#dependencies)
+and all required reviews, corrections and checks pass.
 If landing is unauthorized, stop at ready to land.

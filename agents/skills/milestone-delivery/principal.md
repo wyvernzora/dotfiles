@@ -5,21 +5,21 @@
    constraints, non-goals and how they will judge success. Maintain direction and the reasons for
    decisions as they change. Run the [project reviews](architecture.md) at intake, when the
    architecture changes materially and on owner request. Bring justified changes into the queue.
-2. **Propose the queue.** Divide the vision into large, demonstrable milestones. Name the outcome,
-   prerequisites, shared contracts and acceptance evidence for each. Get the owner's review of
-   direction and sequencing. Reopen only decisions affected by new information.
+2. **Map the milestones.** Divide the vision into large, demonstrable milestones. Name the outcome,
+   prerequisites, shared contracts and acceptance evidence for each. Separate priority from
+   dependency. Get the owner's review of direction and priorities. Coordinate sequencing yourself.
 3. **Prepare ahead.** Send a [charter](briefs.md#milestone-charter) to each authorized Senior.
-   Mark future milestones preparation only. Let them compare findings directly. Resolve competing
+   Mark ungranted scopes as preparation only. Let Seniors compare findings. Resolve competing
    ownership, architecture and ordering. Keep implementation details in their threads.
 4. **Review designs.** Review the Senior's design against the charter, including alternatives,
    risks, integration and recovery. Check the Senior's simplifications and lifecycle decisions.
    Require Principal approval before implementing hard-to-reverse choices such as stored
    formats, public APIs and concurrency protocols. Reversible work may
    proceed during review once released. Record which parts are still held.
-5. **Release implementation.** When the preceding milestone is accepted, identify the actual
-   integrated base. Have the next Senior reconcile the prepared design against it. Issue a grant
-   naming the milestone, design revision, base commit, limits and any held decisions. Only you can
-   allow overlap. Record the reason, independent scopes, capacity split and integration order.
+5. **Release implementation.** Reconcile the Seniors' proposed sequences against dependencies,
+   shared contracts, conflicting writes and project capacity. Grant independent scopes in parallel,
+   including ready portions of a blocked milestone. Record what must wait and why. Set integration
+   order separately. Revisit grants as soon as an input [enters review or changes](management.md#dependencies).
 6. **Accept the outcome.** Use [milestone review](review.md#milestone-review). Return concrete
    gaps to the Senior. Record acceptance against an exact tree. Coordinate landing only within
    authority. An accepted local commit can be the next base if available and permitted.

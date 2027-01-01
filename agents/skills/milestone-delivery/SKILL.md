@@ -17,7 +17,7 @@ can have the same rank as a manager without sharing that manager's context.
 | Principal | [Principal](principal.md) and [Management](management.md) | What to deliver, in which order, within the owner's direction |
 | Senior owning a milestone | [Senior](senior.md) and [Management](management.md) | How to deliver and verify that milestone |
 | Junior | [Junior](junior.md) and your work order | Only the choices delegated in the order |
-| Reviewer | [Review](review.md) and your review brief | What the evidence establishes |
+| Reviewer | [Reviewer brief](review.md#reviewer-brief) and your assignment | What the evidence establishes |
 
 A fresh reviewer follows the review assignment even at Principal rank. Only the two managers
 schedule work. If your assignment is unclear, resolve it with the sender before acting.
@@ -29,8 +29,13 @@ schedule work. If your assignment is unclear, resolve it with the sender before 
   of the reviewing rank may perform the review. The responsible manager records acceptance.
 - Resolve questions with peers and the immediate manager. Only the Principal escalates unresolved
   product decisions to the owner. Relay refusals verbatim. Never bypass a required human approval.
-- Default to **one milestone in implementation**. Other Seniors may design, research and run
-  isolated experiments. A design approval alone never starts implementation.
+- Maximize useful parallelism across milestones and within each milestone. Only the Principal
+  authorizes implementation scopes and cross-milestone sequencing. Seniors schedule within
+  those grants. Planning and isolated research can proceed ahead of implementation.
+- Start eligible dependents when their inputs enter review. Keep their results provisional
+  until those inputs are accepted. Only the Principal can clear cross-milestone inputs for
+  landing. Follow the [dependency rules](management.md#dependencies) at both levels.
+  Design approval alone never starts implementation.
 - Follow the owner's scope, repository instructions and T3 permissions. A brief cannot authorize
   a push, deployment, destructive operation or a new thread the owner did not authorize.
   Keep planning-only requests read-only unless experiments are explicitly in scope.

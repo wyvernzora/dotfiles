@@ -12,7 +12,8 @@ Principal to Senior.
 - **Outcome.** User-visible result, non-goals and observable acceptance criteria.
 - **Boundaries.** Dependencies, known contracts, assumptions, architectural constraints, decisions
   delegated and reserved, risk areas, resources and project gates.
-- **Release.** For implementation only, include the Principal's grant and exact approved base.
+- **Release.** For implementation, include the Principal's grant with design revision, authorized
+  scopes, exact base and inputs, held decisions, capacity and integration order.
 
 ## Design and work plan
 
@@ -21,8 +22,22 @@ Senior to Principal.
 - **Design.** Alternatives considered, chosen behavior, interfaces, failure and recovery paths.
 - **Review needed.** Decisions requiring advance approval, reversible choices and open questions.
 - **Architecture.** Simpler alternatives, lifecycle changes and inventory entries affected.
-- **Work.** Ordered dependencies, independent scopes, capacity, integration order and evidence
-  for each charter criterion. Include research findings and assumptions to revisit at release.
+- **Work.** Propose start order, independent scopes, shared writes and resources, intermediate
+  outputs, capacity, integration order and evidence for each charter criterion. Include research
+  findings and assumptions to revisit at release.
+
+## Dependency updates
+
+- **Grant or order.** Record the base and each input's producer, deliverable, exact commit
+  and status (in review, Senior accepted, Principal accepted or withdrawn). Link acceptance
+  to the responsible manager's decision. Report the revisions actually used and tested.
+- **Producer to consumers.** Announce review start, every correction or change, withdrawal and
+  acceptance. Identify the output, previous and current revisions, status, changed assumptions
+  and action needed. Send each code change as a diff or a reachable exact diff range. If no
+  replacement exists, send the hold immediately.
+- **Acknowledgment.** Confirm which revision you used, the latest update received, what must
+  change and what needs rechecking. Resolve gaps with the sender. Never roll back to an older
+  input because its message arrived late.
 
 ## Work order
 
@@ -52,8 +67,9 @@ This example illustrates the behavioral fields. Complete every dispatch with the
 
 - **Execution.** Senior contact, order revision, exact base, checkout, allowed and forbidden
   operations, scratch, setup, resources, exact checks, cleanup and expected artifact.
-- **Boundaries.** Name the relevant callers and examples, protected behavior, dependencies with
-  accepted revisions, and what to do when time or attempts run out. For J0 give exact edits.
+- **Boundaries.** Name the relevant callers and examples, protected behavior and
+  [pinned inputs](briefs.md#dependency-updates). Specify what to do when time or attempts
+  run out. For J0 give exact edits.
   For J2 or J3 state which design choices are open instead of prescribing them.
 - **Research variant.** Set kind to research. Replace project writes with the disposable location,
   product acceptance with a question and distinguishing observation, and the commit with a

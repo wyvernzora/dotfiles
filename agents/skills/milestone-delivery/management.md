@@ -14,38 +14,102 @@ The Principal commissions Principal reviewers. Subagents never dispatch other ag
   `generateTitle: false` and use `⚔️ <milestone ID> — <milestone title>`, for example
   `⚔️ M02 — Workspace persistence`. Keep the title on resume. Record the returned link
   and run. Reuse the request ID on a retry.
-  A planning checkout can predate the accepted base. Reconcile that checkout before implementation
+  A planning checkout can predate the granted base. Reconcile that checkout before implementation
   without discarding changes. Use the local base for unpublished dependencies. Verify the commit.
 - **Coordination.** Continue the same Senior via `t3_thread_send`. Queue the next assignment,
   steer urgent holds or corrections, and avoid restarting a live turn. Supply the Principal's
   return address. Use compatible modes for two-way messages. If a sender cannot reach a more
   privileged thread, return the decision request as the run result. Never raise permissions.
-- **Assignments.** Use T3's subagent controls. Follow the active harness rules for native
-  delegation versus `delegate_task`. Check `orchestrator_capabilities` before the first T3
-  delegation. Use `delegate_task` for a separate worktree, another provider or explicit settings.
-  Request `isolation: "worktree"` for independent writers and verify the prepared base.
-  Give reviewers the actual committed range and isolated test resources. Never create top-level
-  threads for Juniors or one-off reviews.
+- **Assignments.** Check `orchestrator_capabilities` before the first T3 delegation. Use
+  `delegate_task` with `mode: "async"` for background work, including implementation and
+  live reviews. Record task and child thread IDs. Keep the manager free to relay updates
+  and dispatch dependents. Use blocking native calls only for short independent work when
+  no coordination is pending. Never create top-level threads for Juniors or reviewers.
+  Give reviewers the exact reachable range and isolated test resources. Use
+  `isolation: "worktree"` for reviewers running checks. A shared checkout permits only
+  read-only inspection of Git objects by full commit ID.
 - **Results.** For a structured T3 turn, supply `outputSchema` on launch or send. The recipient
   uses `t3_submit_output`. Collect with `t3_thread_wait` for the requested run and output.
   Otherwise use the [briefs](briefs.md) directly. A completed turn can be a question, a design
-  or a partial result. Only a manager's explicit acceptance releases a dependency.
+  or a partial result. Verify the artifact and its review status before scheduling consumers.
 
 ## Schedule on each result, decision or capacity change
 
-1. Maintain the ordered queue, prerequisites, current authorizations, available capacity,
-   assigned paths and outstanding reviews. The Principal budgets preparation separately.
-   The active Senior controls the implementation slots. Reserve room for reviews and shared
-   test resources. Never multiply a project limit by the number of Seniors.
-2. Fill available slots with ready work. Prefer work that unblocks others. Serialize conflicting
-   writes, generated outputs and incompatible test resources. While a dependency is in review,
-   prepare its consumers. Release dependent implementation against accepted inputs. Recheck
-   affected consumers when an input changes.
+1. Track prerequisites and their consumers, grants, assigned paths and outstanding reviews.
+   The Principal divides project capacity among Seniors, accounting for preparation, reviews
+   and shared test resources. Each Senior fills their allocation and returns unused slots.
+2. Dispatch ready work in parallel. Prefer work that unblocks others. Use spare capacity for
+   lower priorities if it won't delay critical work. Serialize only conflicting scopes, including
+   incompatible contract changes, generated outputs and exclusive resources.
 3. Verify the returned artifact, exact base-to-tip diff and working tree against the assignment.
    Distinguish committed work from leftover edits. Reject stale or out-of-scope results for
    integration. Reconcile partial work before retrying. Keep unrelated assignments moving.
-4. Send the next decision, accepted dependency, blocker or milestone result to whoever needs it.
+4. Send the next decision, dependency update, blocker or milestone result to whoever needs it.
    Keep routine worker chatter local. Update the [run record](evaluation.md) and repeat.
+
+## Dependencies
+
+**Start on review.** When review begins on an immutable implementation candidate, immediately
+schedule consumers whose required inputs are all accepted or in review. A worker's READY report
+alone is insufficient. The Principal clears cross-milestone starts, including use of an intermediate
+output. The Senior clears orders within the grant. Respect design holds.
+
+### Prepare the base
+
+T3 creates an isolated delegate's worktree from the parent's commit. The Senior owns the base.
+
+1. Pin each input in the [handoff](briefs.md#dependency-updates). Use the milestone tip if
+   it matches the required base and inputs. Otherwise keep it intact. In the Senior's own clean,
+   dedicated worktree, use a temporary local branch from the granted base. Combine only the
+   named inputs and their prerequisites there. Verify the diff and record the resulting commit.
+2. Dispatch writers with `isolation: "worktree"` while the Senior is on that exact commit.
+   Keep it stable through checkout preparation. Require each Junior to confirm its starting
+   commit before editing. T3 alone creates child worktrees. Return to the milestone branch
+   before integrating. If the base cannot be prepared safely, hold the affected orders.
+3. On replacement or withdrawal, have the worker pause and preserve its changes before cancellation.
+   Once valid inputs are available, rebuild from a clean base without obsolete inputs. Redispatch
+   against the new commit with only the worker's own diff for reuse. Never merge a provisional
+   branch into the milestone.
+
+### Keep checks on one revision
+
+For every executable check, including manager and final gates, reserve an isolated source
+tree for the duration. A reviewer may inherit a different commit from the manager. Use a
+verified private snapshot of the exact candidate for checks that need only its files. For
+Git-dependent checks require a dedicated worktree pinned to that commit. Never move a
+manager's checkout for a reviewer or switch it under a running check. If isolation or the
+required revision is unavailable, report the check as unverified and hold its gate.
+
+### Deliver updates
+
+For [each event](briefs.md#dependency-updates), the producing Senior immediately informs the
+Principal about shared outputs. The Principal revises grants and alerts every consuming Senior.
+**Each manager updates everyone they dispatched who is affected**, including their own review
+panels, queued assignments and downstream consumers at every level. On review start, do this
+as soon as reviewers are dispatched. Share revision changes without disclosing peer findings.
+
+Steer running T3 recipients via `t3_thread_send` with `mode: "steer"` where permitted.
+Track acknowledgments. A change of status alone on an identical input needs no new checkout.
+If a recipient has finished or cannot be reached, the manager marks affected evidence stale
+and reconciles from the actual revision used. Follow up on missing acknowledgments and missed
+diffs at the next scheduling decision. Never rely on message delivery as the acceptance gate.
+
+### Accept in dependency order
+
+On a correction or withdrawal, invalidate affected results, pause work relying on invalid
+assumptions and propagate the hold through downstream candidates. Resume when replacement
+inputs enter review. Repeat affected checks and reviews. Preserve unrelated work.
+
+Before acceptance, integration and landing, check the entire dependency chain against current
+source decisions and commits. Resolve outstanding updates. A Senior can accept an order for
+local integration once its inputs are accepted. Apply only the reviewed order delta to the
+accepted inputs and verify the combined result. Review any new conflict resolution.
+
+Senior acceptance never clears a cross-milestone change for landing. Before accepting or
+landing a dependent milestone, the Principal must have accepted every included upstream change
+at its exact revision, separately under the [milestone gates](review.md#milestone-review) or
+in its originating milestone. Check both ancestry and the landing diff for unapproved changes. An
+unchanged input passing review needs no repeat review. Validate the exact final tree.
 
 ## Continuity
 

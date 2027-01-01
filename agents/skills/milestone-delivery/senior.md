@@ -19,19 +19,20 @@ interfaces and send unresolved cross-milestone choices to the Principal.
   from independent consumers. Resolve consequential choices before dispatch. Make each order
   small enough for a fresh Junior to verify without project history. Avoid splitting a single
   behavior into fragments that cannot be tested independently.
-- On receipt of the preceding milestone's actual base, check assumptions against it. Revise
-  affected orders and return changed decisions for review. Report readiness to the Principal.
+- Propose sequencing to the Principal. Identify work that can start independently and intermediate
+  outputs that could unblock other milestones. Reconcile assumptions with the actual inputs
+  before starting each scope. Return changed decisions for review.
 
 ## Execution
 
-1. Confirm the Principal's grant matches the milestone, design revision and base. Hold any
+1. Confirm the Principal's grant covers the order, design revision, base and external inputs. Hold any
    affected order until required design approval arrives. Preparation alone grants no project edits.
-2. Use the [management loop](management.md) to keep independent orders moving within capacity.
+2. Follow the [management loop](management.md) for dispatch, provisional bases and updates.
    Choose discretion for each order. Answer questions, approve or decline proposals and issue
-   a revised order when its scope, contract or evidence changes.
-3. Verify each [work report](briefs.md#work-report), run [review](review.md), and integrate
-   accepted commits in dependency order in the milestone worktree. Verify the combined behavior
-   at the seams between orders. Assign new behavior or conflict resolutions as reviewed work.
+   a revised order when its scope, inputs, contract or evidence changes.
+3. Verify each [work report](briefs.md#work-report), run [review](review.md), and
+   [integrate in dependency order](management.md#accept-in-dependency-order). Verify combined
+   behavior at the seams between orders. Assign new behavior as reviewed work.
 4. Reconcile the lifecycle inventory with the actual integrated behavior. Provide the
    [milestone report](briefs.md#milestone-report) to the Principal. Remain responsible
    for corrections through acceptance. Never declare your own milestone accepted.
