@@ -1,0 +1,4 @@
+#!/bin/sh
+# The bundled agent runs from the global installation, outside the project.
+exec sed -e 's|\.\./reference/component-review.md|~/.codex/skills/impeccable/reference/component-review.md|g' \
+         -e 's|\.codex/skills/impeccable/scripts/|~/.codex/skills/impeccable/scripts/|g'

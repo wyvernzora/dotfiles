@@ -8,10 +8,12 @@ targets:
   claude:
     skills:
       path: ~/.claude/skills
+      exclude: [codex__impeccable]
       listing_budget: 0.06
   codex:
     skills:
       path: ~/.codex/skills
+      exclude: [claude__impeccable]
       listing_budget: 10000
 
 extras:
@@ -20,6 +22,17 @@ extras:
     targets:
       - path: ~/.agents
         mode: merge
+  - name: impeccable-claude-agents
+    source: ~/.config/skillshare/impeccable-claude-agents
+    targets:
+      - path: ~/.claude/agents
+        mode: merge
+  - name: impeccable-codex-agents
+    source: ~/.config/skillshare/skills/codex/impeccable/agents
+    targets:
+      - path: ~/.codex/agents
+        include: ["impeccable_*.toml"]
+        extension: impeccable-codex
 
 {{- /* Leave native ponytail@ponytail installs and their hook trust in place. */}}
 {{- $claude := not (stat (joinPath .chezmoi.destDir ".claude/plugins/cache/ponytail/ponytail")) }}

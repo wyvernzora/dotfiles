@@ -10,3 +10,35 @@
     stripComponents = 2
     include = ["*/skills/**"]
     exact = true
+
+[".config/skillshare/skills/hallmark"]
+    type = "archive"
+    url = "https://codeload.github.com/Nutlope/hallmark/tar.gz/ffed480cc06a3fabef4254b8879c7a35e20837fb"
+    checksum.sha256 = "580254347bcc5e0972dede7bc59712e9157f8fbc095534baef65783874f3306d"
+    stripComponents = 3
+    # Match the installer payload without its test fixtures or the gallery site.
+    include = [
+        "*/skills/hallmark/LICENSE", "*/skills/hallmark/SKILL.md",
+        "*/skills/hallmark/agents/**", "*/skills/hallmark/references/**",
+        "*/skills/hallmark/scripts", "*/skills/hallmark/scripts/*.mjs", "*/skills/hallmark/scripts/*.json",
+    ]
+    exact = true
+
+{{ $bundle := "https://github.com/pbakaus/impeccable/releases/download/skill-v4.13.22/universal.zip" -}}
+{{ $digest := "d63f7aa169d6f7f8840e5f503cc1bc63a4e9a993350e4e84638437f8f869c586" -}}
+{{ range $client := list "claude" "codex" }}
+[".config/skillshare/skills/{{ $client }}/impeccable"]
+    type = "archive"
+    url = "{{ $bundle }}"
+    checksum.sha256 = "{{ $digest }}"
+    stripComponents = 3
+    include = [".{{ $client }}/skills/impeccable/**"]
+    exact = true
+{{ end }}
+[".config/skillshare/impeccable-claude-agents"]
+    type = "archive"
+    url = "{{ $bundle }}"
+    checksum.sha256 = "{{ $digest }}"
+    stripComponents = 2
+    include = [".claude/agents/impeccable-*.md"]
+    exact = true

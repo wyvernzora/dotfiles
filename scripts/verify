@@ -51,6 +51,10 @@ check_profile() (
         mv .zshrc original.zshrc
     fi
     render apply
+    hallmark=.config/skillshare/skills/hallmark
+    test -f "$hallmark/scripts/sloplint.mjs"
+    test ! -e "$hallmark/scripts/fixtures"
+    test "$(LC_ALL=C ls -1 "$hallmark")" = "$(printf '%s\n' LICENSE SKILL.md agents references scripts)"
     handbook=.agents/AGENTS.md
     grep -Fq 'If `~/.agents/local.md` exists, read it before every task.' "$handbook" || {
         echo "Missing private instruction rule on $host" >&2

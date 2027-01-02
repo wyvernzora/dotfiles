@@ -16,7 +16,7 @@ test -f "$go_dir/golang-how-to/SKILL.md"
 test -f "$go_dir/golang-observability/SKILL.md"
 test -f "$go_dir/golang-samber-slog/SKILL.md"
 test "$(find "$go_dir" -name SKILL.md | wc -l)" -eq 46
-for skill in "$repo"/agents/skills/* "$source_dir/create-readme" "$go_dir"/*; do
+for skill in "$repo"/agents/skills/* "$source_dir/create-readme" "$source_dir/hallmark" "$go_dir"/*; do
     test -f "$skill/SKILL.md"
     for provider in .claude .codex; do
         target="$provider/skills/${skill##*/}"
@@ -26,6 +26,26 @@ for skill in "$repo"/agents/skills/* "$source_dir/create-readme" "$go_dir"/*; do
         fi
     done
 done
+for name in hallmark impeccable; do
+    if test -e ".agents/skills/$name"; then
+        echo "Move the shadowing .agents/skills/$name aside before syncing" >&2
+        exit 1
+    fi
+done
+for client in claude codex; do
+    skill="$source_dir/$client/impeccable"
+    test -f "$skill/SKILL.md"
+    test -x "$skill/scripts/impeccable"
+    test ".$client/skills/impeccable" -ef "$skill"
+done
+for agent in asset-producer documenter finish-reviewer manual-edit-applier motion-reviewer; do
+    file="impeccable-$agent.md"
+    test ".claude/agents/$file" -ef ".config/skillshare/impeccable-claude-agents/$file"
+    file="impeccable_$(echo "$agent" | tr - _).toml"
+    .config/skillshare/extensions/impeccable-codex < "$source_dir/codex/impeccable/agents/$file" |
+        cmp - ".codex/agents/$file"
+done
+grep -Fq '~/.codex/skills/impeccable/scripts/impeccable' .codex/agents/impeccable_asset_producer.toml
 for file in "$repo"/agents/instructions/*.md; do
     if ! test "$file" -ef ".agents/${file##*/}"; then
         echo "Expected ~/.agents/${file##*/} to link to $file" >&2

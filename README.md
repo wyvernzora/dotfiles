@@ -55,6 +55,12 @@ chezmoi assembles the Skillshare source in `~/.config/skillshare/skills/`. Skill
 - `personal/` links to `agents/skills/` in this checkout. Add personal skills there.
 - `create-readme/` contains [GitHub’s README skill](https://github.com/github/awesome-copilot/tree/main/skills/create-readme).
 - `cc-skills-golang/` contains the [Go skill collection](https://github.com/samber/cc-skills-golang). Start reviews with `golang-how-to`. Use `golang-observability` for structured logging.
+- `hallmark/` contains [Hallmark](https://github.com/Nutlope/hallmark) for new page designs. Both clients use the same files.
+- `claude/impeccable/` and `codex/impeccable/` contain the matching [Impeccable](https://github.com/pbakaus/impeccable) variants. Target filters give each client one skill named `impeccable`. Skillshare extras sync the five companion agents per client. The Codex extension adjusts the asset producer’s paths for global use.
+
+Use `skillshare sync --global --all` to include companion agents. Manage both skills through the pinned archives. Running their standalone installers again can shadow the links. The profile leaves runtime dependencies and optional hooks alone.
+
+Skillshare 0.38.10 skips transforms during previews, so a dry run can flag all five existing Codex agent files. A normal sync accepts identical files. If an update changes an agent, review the difference, back up the affected file and move it aside before syncing again. Run `./scripts/check-links` to compare the installed files with the expected output.
 
 To update an upstream source, review the new revision and change its URL and checksum together. Run `./scripts/verify`. If the Go collection changes size, review the added or removed skills before updating the expected count. Keep personal files out of `cc-skills-golang/`. chezmoi removes extra files there during apply.
 
@@ -68,7 +74,7 @@ Use a separate checkout for this revision. Keep the original checkout and any un
 2. Make a private, dated backup outside both checkouts. Preserve symlinks and their destinations, local overrides, client settings, plugin records and any Git repository under `~/.agents`. Record the old checkout revision and working tree status.
 3. On macOS, move the legacy links for `.zshenv`, `.zprofile`, `.zshrc`, `.gitconfig` and `.gitconfig.macos` into the backup. If a `*.local` override points into the old checkout, copy its contents to a private regular file before detaching the link. Verify that `~/.gitconfig.user.local` resolves independently of the old checkout. Keep it out of Git.
 4. Move the old `~/.agents` checkout and conflicting client instruction files into the backup. Preserve unique rules before retiring them. Restore unrelated skills individually. chezmoi removes the legacy `~/.claude/AGENTS.md` only when it matches the original copy exactly.
-5. Check `~/.agents/skills`, `~/.claude/skills` and `~/.codex/skills` for existing copies of the personal, README and Go skills. Move overlaps and retired copies to the backup. Keep unrelated skills and native plugin state in place. A local directory can shadow a Skillshare link.
+5. Check `~/.agents/skills`, `~/.claude/skills` and `~/.codex/skills` for existing copies of the managed skills. Move overlaps and retired copies to the backup. For standalone Hallmark and Impeccable installs, include `hallmark/`, `impeccable/` and the matching `~/.claude/agents/impeccable-*.md` and `~/.codex/agents/impeccable_*.toml` files. Keep unrelated skills and native plugin state in place. A local directory can shadow a Skillshare link.
 6. Apply the profile using the commands below. Inspect the preview before syncing. Avoid `--force` when a client has local changes.
 
 ```sh
