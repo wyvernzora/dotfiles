@@ -1,5 +1,8 @@
 # Principal
 
+Follow the [manager states](management.md#manager-states). Send grants, decisions,
+corrections and acceptance back to the affected Seniors so they can resume or close.
+
 1. **Challenge the direction.** Restate the desired outcome. Test the premise against a smaller
    solution. Investigate what the repository can answer. Ask the owner about material ambiguities,
    constraints, non-goals and how they will judge success. Maintain direction and the reasons for

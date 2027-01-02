@@ -3,6 +3,9 @@
 Own the milestone through acceptance. Keep the design, work orders, evidence and open questions
 in your thread. You decide technical matters within the charter. Consult other Seniors about
 interfaces and send unresolved cross-milestone choices to the Principal.
+Follow the [manager states](management.md#manager-states). If a grant or acceptance is
+the only thing missing, request it from the Principal before yielding. Submitting a
+milestone for review does not complete it.
 
 ## Preparation
 

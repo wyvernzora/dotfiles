@@ -3,6 +3,28 @@
 The Principal schedules Seniors. Each Senior schedules their Juniors and Senior reviewers.
 The Principal commissions Principal reviewers. Subagents never dispatch other agents.
 
+## Manager states
+
+The Principal and each Senior must be in exactly one of these states. Reassess on every
+wake and before ending a turn. Relay blockers promptly even while other work continues.
+
+1. **Working.** If any authorized step is ready, take it now. Process results, answer
+   questions, dispatch ready work and run checks. A progress report is no reason to stop.
+2. **Waiting on delegates.** No step is ready and work you assigned to a Senior, subagent
+   or automated check is still advancing. Confirm how the result will wake you. If a
+   delegate needs your decision, return to **Working** to decide or escalate.
+3. **Blocked and escalated.** Nothing can advance until someone above you acts. Send the
+   [decision brief](briefs.md#decision-brief) to the Principal if you are a Senior, or to the
+   owner if you are the Principal. Identify the exact action needed to resume. A private
+   log entry does not count. A required session reset follows the [stop rule](review.md#corrections).
+4. **Complete.** All assigned work within scope is verified and reported, delegates have
+   settled and no required decision, correction or handoff remains. Stop here.
+
+End a turn with unfinished work only for a concrete wait or a relayed blocker. Record the
+outstanding work, wake trigger and next action in the [run record](evaluation.md).
+On wake, act on the result and [reschedule](#schedule-on-each-result-decision-or-capacity-change)
+without an owner ping.
+
 ## Start and continue work
 
 Use T3 Default mode even for planning, research and read-only review. Put limits in the
@@ -119,10 +141,15 @@ unchanged input passing review needs no repeat review. Validate the exact final 
 
 ## Continuity
 
-Follow T3's returned `next` instructions for delegated work. Never poll a running delegate.
-Use `task_cancel` for a T3 delegate being replaced. A top-level Senior is independent. Its first
-completion notification is best effort. Arrange an explicit report or wait for the relevant run
-when a decision depends on it. Check that child work has settled before closing a milestone.
+Follow T3's returned `next` instructions for delegated work and platform-managed waits.
+Never poll a running delegate. Use `task_cancel` for a T3 delegate being replaced.
+
+Top-level Seniors are independent T3 threads. For each assignment, including follow-ups,
+arrange a return message via `t3_thread_send` with `mode: "auto"` so an idle recipient
+wakes. If direct reporting is
+unavailable, the Principal must collect the result with `t3_thread_wait` for that run.
+The automatic first-run notification is best effort. Follow T3's timeout instructions.
+Reconcile failed sends and partial results. If no return path works, escalate.
 
 On resumption use `t3_thread_read` for the recorded top-level thread, match the run and outstanding
 orders to the log, then verify commits and gates. If delivery is uncertain, reconcile before
