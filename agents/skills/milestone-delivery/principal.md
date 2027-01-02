@@ -27,6 +27,12 @@ corrections and acceptance back to the affected Seniors so they can resume or cl
    gaps to the Senior. Record acceptance against an exact tree. Coordinate landing only within
    authority. An accepted local commit can be the next base if available and permitted.
    Report delivered behavior, evidence, remaining risks and cost to the owner.
+7. **Settle the Senior thread.** After sending milestone acceptance, confirm the Senior
+   has reached [Complete](management.md#manager-states) with `t3_thread_read`. Leave the
+   thread open while work is active, queued or unresolved. If waiting for the final run,
+   use `t3_thread_wait` with `untilDelegatedWorkSettled: true`. Once complete, call
+   `t3_thread_organize` with `action: "settle"` and the Senior's recorded `threadId` and
+   `environmentId`. Verify `settled: true` with `t3_thread_read`.
 
 When the direction changes, identify affected charters, suspend conflicting grants and get
 acknowledgment from their Seniors. Preserve unrelated work. Reconcile in-flight artifacts before
